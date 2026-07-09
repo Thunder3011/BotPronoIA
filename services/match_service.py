@@ -1,6 +1,7 @@
 from core.database import get_session
 from repositories.match_repository import MatchRepository
 from validators.match_validator import MatchValidator
+from services.elo_service import EloService
 
 
 def save_match(match_data):
@@ -10,9 +11,13 @@ def save_match(match_data):
         MatchValidator.validate(match_data)
 
         repo = MatchRepository(session)
-        repo.save(match_data)
+        match = repo.save(match_data)
 
         session.commit()
+        session.refresh(match)
+
+        if match.home_score is not None and match.away_score is not None:
+            EloService().update_after_match(match)
 
     except Exception:
         session.rollback()
@@ -26,4 +31,4 @@ def save_matches(matches):
     for match in matches:
         save_match(match)
 
-    print(f"✅ {len(matches)} matchs enregistrés via Repository Layer.")
+    print(f"✅ {len(matches)} matchs enregistrés avec mise à jour Elo.")
