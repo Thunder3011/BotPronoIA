@@ -1,5 +1,6 @@
 from collectors.sportmonks_collector import get_fixtures_by_date
 from collectors.openfootball_collector import get_manual_world_cup_matches
+from normalizers.match_normalizer import normalize_openfootball_match
 
 
 def collect_matches():
@@ -10,15 +11,18 @@ def collect_matches():
 
     if sportmonks_data and sportmonks_data.get("data"):
         print("✅ Matchs trouvés via SportMonks")
-        # On normalisera SportMonks juste après
+        # Normalizer SportMonks à ajouter ensuite
     else:
         print("⚠️ Aucun match exploitable via SportMonks")
 
     print("🔎 Source 2 : OpenFootball / manuel...")
     manual_matches = get_manual_world_cup_matches()
-    all_matches.extend(manual_matches)
 
-    print(f"✅ Total matchs collectés : {len(all_matches)}")
+    for raw_match in manual_matches:
+        normalized_match = normalize_openfootball_match(raw_match)
+        all_matches.append(normalized_match)
+
+    print(f"✅ Total matchs normalisés : {len(all_matches)}")
     return all_matches
 
 

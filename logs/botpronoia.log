@@ -1,0 +1,5 @@
+2026-07-09 14:49:16.668 | INFO     | __main__:<module>:1 - Logger OK
+2026-07-09 14:49:23.432 | INFO     | __main__:run:16 - Démarrage du CollectorManager
+2026-07-09 14:49:23.857 | INFO     | __main__:run:36 - CollectorManager terminé : 2 sauvegardés, 0 erreurs
+2026-07-09 14:55:16.632 | INFO     | __main__:run:16 - Démarrage du CollectorManager
+2026-07-09 14:55:16.980 | INFO     | __main__:run:36 - CollectorManager terminé : 2 sauvegardés, 0 erreurs
