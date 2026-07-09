@@ -26,7 +26,7 @@ def collect_matches():
     print(f"✅ Total matchs normalisés : {len(all_matches)}")
 
     print("🔎 Source 3 : CSV historique...")
-    csv_matches = get_matches_from_csv()
+    csv_matches = get_matches_from_csv("data/historical/international/historical_matches.csv")
 
     for match in csv_matches:
         all_matches.append(match)
