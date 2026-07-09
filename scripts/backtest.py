@@ -10,6 +10,8 @@ def main():
     print(f"Matchs testés : {result['tested_matches']}")
     print(f"Bons pronostics : {result['correct_predictions']}")
     print(f"Accuracy : {result['accuracy']} %")
+    print(f"Brier Score : {result['brier_score']}")
+    print(f"Log Loss : {result['log_loss']}")
 
 
 if __name__ == "__main__":

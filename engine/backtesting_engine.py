@@ -1,5 +1,7 @@
-from engine.prediction_engine import PredictionEngine
+import math
+
 from core.database import get_session
+from engine.prediction_engine import PredictionEngine
 from models.match import Match
 
 
@@ -7,7 +9,7 @@ class BacktestingEngine:
     def __init__(self):
         self.prediction_engine = PredictionEngine()
 
-    def run(self, limit: int = 100):
+    def run(self, limit: int = 1000):
         session = get_session()
 
         try:
@@ -22,6 +24,8 @@ class BacktestingEngine:
 
             total = 0
             correct = 0
+            brier_total = 0
+            log_loss_total = 0
 
             for match in matches:
                 prediction = self.prediction_engine.predict(
@@ -35,17 +39,23 @@ class BacktestingEngine:
                 predicted_result = self.get_predicted_result(prediction)
                 real_result = self.get_real_result(match)
 
+                probs = self.get_probabilities(prediction)
+                actual = self.get_actual_vector(real_result)
+
                 total += 1
 
                 if predicted_result == real_result:
                     correct += 1
 
-            accuracy = 0 if total == 0 else round((correct / total) * 100, 2)
+                brier_total += self.brier_score(probs, actual)
+                log_loss_total += self.log_loss(probs, actual)
 
             return {
                 "tested_matches": total,
                 "correct_predictions": correct,
-                "accuracy": accuracy
+                "accuracy": 0 if total == 0 else round((correct / total) * 100, 2),
+                "brier_score": 0 if total == 0 else round(brier_total / total, 4),
+                "log_loss": 0 if total == 0 else round(log_loss_total / total, 4),
             }
 
         finally:
@@ -69,7 +79,34 @@ class BacktestingEngine:
             return "AWAY"
         return "DRAW"
 
+    def get_probabilities(self, prediction):
+        return {
+            "HOME": prediction["home_win_probability"] / 100,
+            "DRAW": prediction["draw_probability"] / 100,
+            "AWAY": prediction["away_win_probability"] / 100,
+        }
+
+    def get_actual_vector(self, real_result):
+        return {
+            "HOME": 1 if real_result == "HOME" else 0,
+            "DRAW": 1 if real_result == "DRAW" else 0,
+            "AWAY": 1 if real_result == "AWAY" else 0,
+        }
+
+    def brier_score(self, probs, actual):
+        return sum((probs[key] - actual[key]) ** 2 for key in probs)
+
+    def log_loss(self, probs, actual):
+        epsilon = 1e-15
+        loss = 0
+
+        for key in probs:
+            probability = min(max(probs[key], epsilon), 1 - epsilon)
+            loss += actual[key] * math.log(probability)
+
+        return -loss
+
 
 if __name__ == "__main__":
     engine = BacktestingEngine()
-    print(engine.run(limit=100))
+    print(engine.run(limit=1000))
