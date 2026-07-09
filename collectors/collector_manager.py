@@ -48,6 +48,34 @@ class CollectorManager:
         finally:
             self.session.close()
 
+    def save_matches(self, matches):
+        saved_count = 0
+        error_count = 0
+
+        try:
+            for match in matches:
+                try:
+                    MatchValidator.validate(match)
+                    self.match_repository.save(match)
+                    saved_count += 1
+
+                except Exception as error:
+                    error_count += 1
+                    logger.error(f"Erreur sur le match {match}: {error}")
+
+            self.session.commit()
+
+            print(f"✅ {saved_count} matchs sauvegardés.")
+            print(f"⚠️ {error_count} erreurs.")
+
+        except Exception as error:
+            self.session.rollback()
+            logger.error(f"Erreur critique import : {error}")
+            raise
+
+        finally:
+            self.session.close()
+
 
 if __name__ == "__main__":
     manager = CollectorManager()
