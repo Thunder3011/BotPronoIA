@@ -11,3 +11,4 @@ alembic
 pydantic
 joblib
 loguru
+pytest

@@ -3,7 +3,7 @@ from engine.backtesting_engine import BacktestingEngine
 
 def main():
     engine = BacktestingEngine()
-    result = engine.run(limit=1000)
+    result = engine.run(limit=5000)
 
     print("📊 Résultat du backtest")
     print("----------------------")

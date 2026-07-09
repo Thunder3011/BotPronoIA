@@ -3,15 +3,14 @@ from collectors.collector_manager import CollectorManager
 
 
 def main():
+    print("🚀 Import global des CSV football-data.co.uk")
 
-    print("🚀 Import global des CSV")
-
-    matches = get_all_csv_matches()
+    matches = get_all_csv_matches("data/raw/football_data_uk")
 
     manager = CollectorManager()
     manager.save_matches(matches)
 
-    print("✅ Import terminé.")
+    print(f"✅ Import terminé : {len(matches)} matchs traités.")
 
 
 if __name__ == "__main__":
