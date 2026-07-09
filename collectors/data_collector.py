@@ -1,6 +1,7 @@
 from collectors.sportmonks_collector import get_fixtures_by_date
 from collectors.openfootball_collector import get_manual_world_cup_matches
 from normalizers.match_normalizer import normalize_openfootball_match
+from collectors.csv_collector import get_matches_from_csv
 
 
 def collect_matches():
@@ -23,6 +24,15 @@ def collect_matches():
         all_matches.append(normalized_match)
 
     print(f"✅ Total matchs normalisés : {len(all_matches)}")
+
+    print("🔎 Source 3 : CSV historique...")
+    csv_matches = get_matches_from_csv()
+
+    for match in csv_matches:
+        all_matches.append(match)
+
+    print(f"✅ Total matchs normalisés : {len(all_matches)}")
+
     return all_matches
 
 

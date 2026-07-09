@@ -1,0 +1,6 @@
+external_id,source,sport,competition,season,home_team,away_team,match_date,home_score,away_score,status
+hist-france-bresil-2023,historical_csv,football,Friendly,2023,France,Brésil,2023-06-01T20:00:00+02:00,2,1,finished
+hist-france-allemagne-2023,historical_csv,football,Friendly,2023,France,Allemagne,2023-09-12T20:00:00+02:00,2,1,finished
+hist-maroc-espagne-2022,historical_csv,football,World Cup,2022,Maroc,Espagne,2022-12-06T16:00:00+01:00,0,0,finished
+hist-bresil-argentine-2023,historical_csv,football,Friendly,2023,Brésil,Argentine,2023-11-21T20:00:00+02:00,0,1,finished
+hist-espagne-allemagne-2022,historical_csv,football,World Cup,2022,Espagne,Allemagne,2022-11-27T20:00:00+01:00,1,1,finished
