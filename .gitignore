@@ -1,8 +1,22 @@
+# Secrets
 .env
-data/*.db
+
+# Python
 __pycache__/
 *.pyc
 .venv/
-models/
+
+# Logs
 logs/
 *.log
+
+# Bases de données locales
+*.db
+
+# Données générées localement
+data/cache/
+data/exports/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
