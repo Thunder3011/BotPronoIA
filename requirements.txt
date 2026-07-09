@@ -1,0 +1,13 @@
+discord.py
+python-dotenv
+requests
+pandas
+numpy
+scikit-learn
+matplotlib
+SQLAlchemy
+psycopg2-binary
+alembic
+pydantic
+joblib
+loguru
