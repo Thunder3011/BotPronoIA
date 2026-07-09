@@ -2,7 +2,7 @@ import discord
 from discord.ext import commands
 from discord import app_commands
 
-from config import DISCORD_TOKEN
+from core.config import settings
 from database.database import fetch_all
 
 
@@ -48,4 +48,4 @@ async def matchs(interaction: discord.Interaction):
 
 
 def lancer_bot():
-    bot.run(DISCORD_TOKEN)
+    bot.run(settings.DISCORD_TOKEN)

@@ -6,8 +6,11 @@ class FeatureEngine:
         self.team_stats_engine = TeamStatisticsEngine()
 
     def build_match_features(self, home_team: str, away_team: str):
-        home_stats = self.team_stats_engine.get_team_stats(home_team)
-        away_stats = self.team_stats_engine.get_team_stats(away_team)
+        home_stats = self.team_stats_engine.get_team_stats(home_team, limit=10)
+        away_stats = self.team_stats_engine.get_team_stats(away_team, limit=10)
+
+        home_home_stats = self.team_stats_engine.get_team_stats(home_team, limit=10, venue="home")
+        away_away_stats = self.team_stats_engine.get_team_stats(away_team, limit=10, venue="away")
 
         if home_stats.get("played", 0) == 0 or away_stats.get("played", 0) == 0:
             return {
@@ -45,13 +48,40 @@ class FeatureEngine:
                 3
             ),
 
-            "home_clean_sheets": home_stats["clean_sheets"],
-            "away_clean_sheets": away_stats["clean_sheets"],
-            "clean_sheets_diff": home_stats["clean_sheets"] - away_stats["clean_sheets"],
+            "home_clean_sheet_rate": home_stats["clean_sheet_rate"],
+            "away_clean_sheet_rate": away_stats["clean_sheet_rate"],
+            "clean_sheet_rate_diff": round(
+                home_stats["clean_sheet_rate"] - away_stats["clean_sheet_rate"],
+                3
+            ),
 
-            "home_btts": home_stats["btts"],
-            "away_btts": away_stats["btts"],
-            "btts_diff": home_stats["btts"] - away_stats["btts"],
+            "home_btts_rate": home_stats["btts_rate"],
+            "away_btts_rate": away_stats["btts_rate"],
+            "btts_rate_diff": round(home_stats["btts_rate"] - away_stats["btts_rate"], 3),
+
+            "home_over_25_rate": home_stats["over_25_rate"],
+            "away_over_25_rate": away_stats["over_25_rate"],
+            "over_25_rate_diff": round(
+                home_stats["over_25_rate"] - away_stats["over_25_rate"],
+                3
+            ),
+
+            "home_win_streak": home_stats["win_streak"],
+            "away_win_streak": away_stats["win_streak"],
+            "win_streak_diff": home_stats["win_streak"] - away_stats["win_streak"],
+
+            "home_unbeaten_streak": home_stats["unbeaten_streak"],
+            "away_unbeaten_streak": away_stats["unbeaten_streak"],
+            "unbeaten_streak_diff": (
+                home_stats["unbeaten_streak"] - away_stats["unbeaten_streak"]
+            ),
+
+            "home_home_form_score": home_home_stats.get("form_score", 0),
+            "away_away_form_score": away_away_stats.get("form_score", 0),
+            "venue_form_diff": round(
+                home_home_stats.get("form_score", 0) - away_away_stats.get("form_score", 0),
+                3
+            ),
         }
 
         return features

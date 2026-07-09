@@ -1,17 +1,47 @@
-from database.migrations import init_database
+import argparse
+
 from collectors.collector_manager import CollectorManager
+from core.cache import cache
 from discord_bot.commands import lancer_bot
 
 
-def sync_data():
-    print("🔄 Synchronisation des données...")
+def update_data():
+    print("🔄 Mise à jour des données...")
+
     manager = CollectorManager()
     manager.run()
-    print("✅ Synchronisation terminée.")
+
+    cache.clear()
+
+    print("✅ Mise à jour terminée.")
+
 
 def main():
-    init_database()
-    sync_data()
+    parser = argparse.ArgumentParser(description="BotPronoIA")
+
+    parser.add_argument(
+        "--update",
+        action="store_true",
+        help="Mettre à jour les données sans lancer le bot Discord"
+    )
+
+    parser.add_argument(
+        "--bot",
+        action="store_true",
+        help="Lancer uniquement le bot Discord"
+    )
+
+    args = parser.parse_args()
+
+    if args.update:
+        update_data()
+        return
+
+    if args.bot:
+        lancer_bot()
+        return
+
+    update_data()
     lancer_bot()
 
 

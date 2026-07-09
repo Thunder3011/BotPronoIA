@@ -1,5 +1,5 @@
 import requests
-from config import API_FOOTBALL_KEY
+from settings import API_FOOTBALL_KEY
 
 BASE_URL = "https://v3.football.api-sports.io"
 

@@ -1,5 +1,8 @@
+from matplotlib.pylab import poisson
+
 from engine.feature_engine import FeatureEngine
 from engine.poisson_engine import PoissonEngine
+from settings.prediction import PREDICTION_WEIGHTS, DRAW_CONFIG
 
 
 class PredictionEngine:
@@ -26,21 +29,31 @@ class PredictionEngine:
             away_expected_goals=away_expected_goals
         )
 
+        weights = PREDICTION_WEIGHTS
+
         home_score = 50
-        away_score = 50
 
-        home_score += features["form_diff"] * 20
-        home_score += features["attack_diff"] * 0.25
-        home_score += features["defense_diff"] * 0.25
-        home_score += features["avg_goals_for_diff"] * 5
-        home_score -= features["avg_goals_against_diff"] * 5
-
-        away_score = 100 - home_score
+        home_score += features["form_diff"] * weights["form"]
+        home_score += features["attack_diff"] * weights["attack"]
+        home_score += features["defense_diff"] * weights["defense"]
+        home_score += features["avg_goals_for_diff"] * weights["goals_for"]
+        home_score -= features["avg_goals_against_diff"] * weights["goals_against"]
 
         home_score = max(min(home_score, 80), 20)
-        away_score = max(min(away_score, 80), 20)
+        away_score = 100 - home_score
 
-        draw_probability = poisson["draw_probability"]
+        draw_probability = poisson["draw_probability"] + DRAW_CONFIG["base_draw_boost"]
+
+        team_gap = abs(home_score - away_score)
+        total_expected_goals = home_expected_goals + away_expected_goals
+
+        if team_gap <= DRAW_CONFIG["close_team_threshold"]:
+            draw_probability += DRAW_CONFIG["close_team_draw_boost"]
+
+        if total_expected_goals <= DRAW_CONFIG["low_scoring_threshold"]:
+            draw_probability += DRAW_CONFIG["low_scoring_draw_boost"]
+
+        draw_probability = max(min(draw_probability, 40), 10)
 
         remaining = 100 - draw_probability
         total_team_score = home_score + away_score

@@ -27,6 +27,15 @@ class BacktestingEngine:
             brier_total = 0
             log_loss_total = 0
 
+            predicted_counts = {"HOME": 0, "DRAW": 0, "AWAY": 0}
+            real_counts = {"HOME": 0, "DRAW": 0, "AWAY": 0}
+
+            confusion_matrix = {
+                "HOME": {"HOME": 0, "DRAW": 0, "AWAY": 0},
+                "DRAW": {"HOME": 0, "DRAW": 0, "AWAY": 0},
+                "AWAY": {"HOME": 0, "DRAW": 0, "AWAY": 0},
+            }
+
             for match in matches:
                 prediction = self.prediction_engine.predict(
                     match.home_team_name,
@@ -44,6 +53,10 @@ class BacktestingEngine:
 
                 total += 1
 
+                predicted_counts[predicted_result] += 1
+                real_counts[real_result] += 1
+                confusion_matrix[predicted_result][real_result] += 1
+
                 if predicted_result == real_result:
                     correct += 1
 
@@ -56,6 +69,9 @@ class BacktestingEngine:
                 "accuracy": 0 if total == 0 else round((correct / total) * 100, 2),
                 "brier_score": 0 if total == 0 else round(brier_total / total, 4),
                 "log_loss": 0 if total == 0 else round(log_loss_total / total, 4),
+                "predicted_counts": predicted_counts,
+                "real_counts": real_counts,
+                "confusion_matrix": confusion_matrix,
             }
 
         finally:
@@ -68,15 +84,19 @@ class BacktestingEngine:
 
         if home >= draw and home >= away:
             return "HOME"
-        elif away >= home and away >= draw:
+
+        if away >= home and away >= draw:
             return "AWAY"
+
         return "DRAW"
 
     def get_real_result(self, match):
         if match.home_score > match.away_score:
             return "HOME"
-        elif match.home_score < match.away_score:
+
+        if match.home_score < match.away_score:
             return "AWAY"
+
         return "DRAW"
 
     def get_probabilities(self, prediction):
