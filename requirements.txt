@@ -12,3 +12,8 @@ pydantic
 joblib
 loguru
 pytest
+scikit-learn
+pandas
+joblib
+matplotlib
+fastapi[standard]

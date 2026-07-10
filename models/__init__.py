@@ -7,3 +7,5 @@ from models.referee import Referee
 from models.player import Player
 from models.odds import Odds
 from models.prediction import Prediction
+from models.import_log import ImportLog
+from models.match_feature import MatchFeature
