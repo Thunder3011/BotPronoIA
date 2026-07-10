@@ -17,3 +17,5 @@ pandas
 joblib
 matplotlib
 fastapi[standard]
+streamlit
+requests
